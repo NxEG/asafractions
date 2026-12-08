@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Converting decimals to fractions in Python and JavaScript | As A Fraction</title>
+<meta name="description" content="Why floating point breaks the naive conversion, and the exact approach in Python and in plain JavaScript.">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<link rel="canonical" href="https://nxeg.github.io/asafractions/learn/converting-decimals-in-python-and-javascript.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="As A Fraction">
+<meta property="og:title" content="Converting decimals to fractions in Python and JavaScript | As A Fraction">
+<meta property="og:description" content="Why floating point breaks the naive conversion, and the exact approach in Python and in plain JavaScript.">
+<meta property="og:url" content="https://nxeg.github.io/asafractions/learn/converting-decimals-in-python-and-javascript.html">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Converting decimals to fractions in Python and JavaScript","description":"Why floating point breaks the naive conversion, and the exact approach in Python and in plain JavaScript.","datePublished":"2026-12-08","dateModified":"2026-12-08","author":{"@type":"Organization","name":"As A Fraction"},"publisher":{"@type":"Organization","name":"As A Fraction"},"mainEntityOfPage":"https://nxeg.github.io/asafractions/learn/converting-decimals-in-python-and-javascript.html"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Why is 0.1 + 0.2 not 0.3 in JavaScript?","acceptedAnswer":{"@type":"Answer","text":"Because both are stored as binary approximations and their sum is the closest binary value to 0.30000000000000004, which is not the same as the closest binary value to 0.3."}},{"@type":"Question","name":"Is there a fraction library for JavaScript?","acceptedAnswer":{"@type":"Answer","text":"Several exist, but for a single conversion the BigInt approach above is short enough to write and has no dependency."}},{"@type":"Question","name":"Should I store fractions as decimals in a database?","acceptedAnswer":{"@type":"Answer","text":"Only if you never need them back exactly. Store the numerator and denominator, or the original string, when exactness matters."}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://nxeg.github.io/asafractions/"},{"@type":"ListItem","position":2,"name":"Learn","item":"https://nxeg.github.io/asafractions/learn/index.html"},{"@type":"ListItem","position":3,"name":"Decimals and fractions in code","item":"https://nxeg.github.io/asafractions/learn/converting-decimals-in-python-and-javascript.html"}]}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="hdr"><div class="wrap hdr-in">
+  <a class="logo" href="../index.html"><span class="mark"><span class="frac" style="font-size:13px"><span>a</span><span class="bar"></span><span>b</span></span></span>As A Fraction</a>
+  <nav class="nav"><a href="../tools/decimal-to-fraction.html">Converter</a><a href="../tables/index.html">Tables</a><a href="index.html" class="on">Learn</a><a href="index.html">Blog</a><a href="../about.html">About</a></nav>
+  <div class="hdr-cta"><a class="btn btn-ghost btn-sm" href="../tools/fraction-to-decimal.html">Fraction &rarr; Decimal</a><a class="btn btn-primary btn-sm" href="../tools/decimal-to-fraction.html">Convert a decimal</a></div>
+  <button class="burger" aria-label="Menu">&#9776;</button>
+</div><nav class="mobile-nav"><a href="../tools/decimal-to-fraction.html">Converter</a><a href="../tables/index.html">Tables</a><a href="index.html">Learn</a><a href="index.html">Blog</a><a href="../about.html">About</a></nav></header>
+<main id="main">
+<div class="phead"><div class="wrap">
+  <div class="crumbs"><a href="../index.html">Home</a><span>/</span><a href="index.html">Learn</a><span>/</span><a href="category-tools-and-reference.html">Tools and reference</a><span>/</span><b>Decimals and fractions in code</b></div>
+  <div class="row" style="margin-top:16px;gap:10px"><span class="tag tag-teal">Tools and reference</span><span class="note">3 min read</span></div>
+  <h1 style="max-width:820px">Decimals and fractions in code</h1>
+  <p class="lead">Why floating point breaks the naive conversion, and the exact approach in Python and in plain JavaScript.</p>
+  <div class="byline"><span class="av">AF</span>
+    <div><div class="who">Written and maintained by the site's maintainer</div>
+    <div class="when">Published 8 Dec 2026 &middot; the numbers were recomputed at build time</div></div>
+  </div>
+</div></div>
+<div class="wrap layout">
+  <article class="art">
+    <p style="font-size:18px;color:var(--ink);line-height:1.75">The naive conversion, multiply until it is a whole number, fails on almost every decimal you try, because the decimal you typed was never stored exactly. The fix is to work from the string, not the float.</p>
+    <h2 id="s1">What goes wrong</h2><p>In both languages, 0.1 + 0.2 does not equal 0.3. The values are stored as binary fractions, and 1/10 has no exact binary form. Any conversion that inspects the float will find a number very slightly different from the one you meant, and report a fraction with an enormous denominator.</p><p>In Python, <code>Fraction(0.1)</code> gives 3602879701896397/36028797018963968. That is the exact value of the float, and it is not 1/10.</p><h2 id="s2">Python: work from the string</h2><p><code>from fractions import Fraction</code> then <code>Fraction('0.1')</code> gives 1/10 exactly, because the string is parsed as a decimal rather than converted through a float. The same works for <code>'3/8'</code> and for <code>'1.5'</code>.</p><p>From there, <code>.numerator</code> and <code>.denominator</code> give the reduced parts, and <code>float()</code> or <code>Decimal</code> converts back when you need a decimal. Python's Fraction also handles arithmetic exactly, so a chain of fraction operations never drifts.</p><h2 id="s3">JavaScript: use BigInt on the digits</h2><p>There is no built-in fraction type. The reliable approach is to split the string at the decimal point, build the numerator from the digits and the denominator from a power of ten, then reduce with a BigInt greatest common divisor.</p><p>That is what the converter on this site does: it reads the digits you typed, builds exact integers, and reduces them. No float is involved at any point, which is why 0.0625 comes back as 1/16 and not as a fraction with a sixteen-digit denominator.</p><h2 id="s4">When the decimal repeats</h2><p>A repeating decimal cannot be recovered from a rounded input. If the source gives you 0.3333, the exact fraction is 3333/10000, not 1/3. To get 1/3 you need the repeating notation or the original fraction, and that means carrying it through your data rather than converting to a decimal on the way in.</p>
+    <h2 id="faq">Questions</h2>
+    <div class="faq"><details open><summary>Why is 0.1 + 0.2 not 0.3 in JavaScript?</summary><div class="a">Because both are stored as binary approximations and their sum is the closest binary value to 0.30000000000000004, which is not the same as the closest binary value to 0.3.</div></details><details><summary>Is there a fraction library for JavaScript?</summary><div class="a">Several exist, but for a single conversion the BigInt approach above is short enough to write and has no dependency.</div></details><details><summary>Should I store fractions as decimals in a database?</summary><div class="a">Only if you never need them back exactly. Store the numerator and denominator, or the original string, when exactness matters.</div></details></div>
+    <div class="authorbox"><span class="av">AF</span><div>
+      <b>As A Fraction</b>
+      <p>One person writes and maintains this site. Corrections go through the <a href="../contact.html" style="color:var(--teal)">contact page</a>, and a corrected page shows the date it changed.</p>
+    </div></div>
+    <h2>Related reading</h2><div class="related"><a class="chip" href="how-to-convert-a-decimal-to-a-fraction.html">How to convert a decimal to a fraction</a><a class="chip" href="showing-fractions-in-excel-and-google-sheets.html">Fractions in Excel and Google Sheets</a><a class="chip" href="what-is-a-terminating-decimal.html">What is a terminating decimal?</a></div>
+  </article>
+  <aside class="side">
+    <div class="toc"><div class="h">On this page</div><a href="#s1">What goes wrong</a><a href="#s2">Python: work from the string</a><a href="#s3">JavaScript: use BigInt on the digits</a><a href="#s4">When the decimal repeats</a><a href="#faq">Questions</a></div>
+    <div class="mini"><div class="h">Category</div>
+      <a href="category-tools-and-reference.html" style="font-size:13.5px;color:var(--teal);display:block;padding:4px 0">Tools and reference</a>
+      <p class="note" style="margin-top:6px">Spreadsheets, code and calculators, and what they do with fractions.</p></div>
+    <div class="mini"><div class="h">Convert a value</div>
+      <a href="../tools/decimal-to-fraction.html" style="font-size:13.5px;color:var(--teal);display:block;padding:4px 0">Decimal to fraction</a>
+      <a href="../tools/fraction-to-decimal.html" style="font-size:13.5px;color:var(--teal);display:block;padding:4px 0">Fraction to decimal</a></div>
+  </aside>
+</div>
+</main>
+<footer class="ftr"><div class="wrap">
+  <div class="cols">
+    <div>
+      <div class="logo" style="color:#fff"><span class="mark" style="background:rgba(255,255,255,.12)"><span class="frac" style="font-size:13px"><span>a</span><span class="bar"></span><span>b</span></span></span>As A Fraction</div>
+      <p style="color:rgba(255,255,255,.6);font-size:13.5px;margin-top:14px;max-width:260px;line-height:1.6">Exact decimal-to-fraction conversion with the working shown.</p>
+    </div>
+    <div><h4>Tools</h4><a href="../tools/decimal-to-fraction.html">Decimal &rarr; fraction</a><a href="../tools/fraction-to-decimal.html">Fraction &rarr; decimal</a><a href="../tools/simplify-fraction.html">Simplify a fraction</a><a href="../tables/index.html">Tables</a></div>
+    <div><h4>Learn</h4><a href="category-basics.html">Basics</a><a href="category-repeating-decimals.html">Repeating decimals</a><a href="category-mixed-numbers.html">Mixed numbers</a><a href="category-teaching.html">Teaching</a></div>
+    <div><h4>Popular</h4><a href="../0.5-as-a-fraction.html">0.5 as a fraction</a><a href="../0.25-as-a-fraction.html">0.25 as a fraction</a><a href="../0.75-as-a-fraction.html">0.75 as a fraction</a><a href="../0.375-as-a-fraction.html">0.375 as a fraction</a><a href="../0.625-as-a-fraction.html">0.625 as a fraction</a></div>
+    <div><h4>Site</h4><a href="../about.html">About</a><a href="../contact.html">Contact</a><a href="../privacy.html">Privacy</a><a href="../terms.html">Terms</a><a href="../sitemap.html">Sitemap</a></div>
+  </div>
+  <div class="bottom"><span>&copy; 2026 As A Fraction &middot; Last updated 8 Dec 2026</span><span class="mono">Every figure on this site is computed at build time</span></div>
+</div></footer>
+<script src="../assets/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simplify a fraction calculator</title>
+<meta name="description" content="Reduce any fraction to lowest terms and see the common factor that was divided out.">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<link rel="canonical" href="https://nxeg.github.io/asafractions/tools/simplify-fraction.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="As A Fraction">
+<meta property="og:title" content="Simplify a fraction calculator">
+<meta property="og:description" content="Reduce any fraction to lowest terms and see the common factor that was divided out.">
+<meta property="og:url" content="https://nxeg.github.io/asafractions/tools/simplify-fraction.html">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css">
+
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="hdr"><div class="wrap hdr-in">
+  <a class="logo" href="../index.html"><span class="mark"><span class="frac" style="font-size:13px"><span>a</span><span class="bar"></span><span>b</span></span></span>As A Fraction</a>
+  <nav class="nav"><a href="decimal-to-fraction.html">Converter</a><a href="../tables/index.html">Tables</a><a href="../learn/index.html">Learn</a><a href="../learn/index.html">Blog</a><a href="../about.html">About</a></nav>
+  <div class="hdr-cta"><a class="btn btn-ghost btn-sm" href="fraction-to-decimal.html">Fraction &rarr; Decimal</a><a class="btn btn-primary btn-sm" href="decimal-to-fraction.html">Convert a decimal</a></div>
+  <button class="burger" aria-label="Menu">&#9776;</button>
+</div><nav class="mobile-nav"><a href="decimal-to-fraction.html">Converter</a><a href="../tables/index.html">Tables</a><a href="../learn/index.html">Learn</a><a href="../learn/index.html">Blog</a><a href="../about.html">About</a></nav></header>
+<main id="main">
+<div class="phead"><div class="wrap"><div class="crumbs"><a href="../index.html">Home</a><span>/</span><b>Tools</b><span>/</span><b>Simplify</b></div>
+  <h1>Simplify a fraction</h1>
+  <p class="lead">Enter a numerator and a denominator to reduce the fraction to lowest terms.</p></div></div>
+<div class="wrap layout">
+  <div>
+    <div class="toolcard" id="tool-simplify" data-run="1">
+      <div class="lbl">Fraction</div>
+      <div class="bigfield"><input value="24" inputmode="numeric" aria-label="Numerator" style="max-width:120px"><span class="mono" style="font-size:22px;color:var(--muted)">/</span><input value="36" inputmode="numeric" aria-label="Denominator" style="max-width:120px"><button class="btn btn-primary" data-go>Simplify</button></div>
+      <div class="result" data-out></div>
+    </div>
+    <h2 class="sec">What the button does</h2>
+    <div class="prose"><p>It finds the greatest common divisor of the two numbers and divides both by it. If the
+    answer comes back with the same numbers you typed, nothing cancels and the fraction was already in lowest
+    terms. The divisor it reports is the largest one, so the result is final rather than partly reduced.</p></div>
+    <h2 class="sec">Common reductions</h2>
+    <table><thead><tr><th>Before</th><th>Divide both by</th><th>After</th></tr></thead><tbody>
+      <tr><td class="num">6/8</td><td class="num">2</td><td class="num">3/4</td></tr>
+      <tr><td class="num">9/12</td><td class="num">3</td><td class="num">3/4</td></tr>
+      <tr><td class="num">10/15</td><td class="num">5</td><td class="num">2/3</td></tr>
+      <tr><td class="num">16/24</td><td class="num">8</td><td class="num">2/3</td></tr>
+      <tr><td class="num">35/100</td><td class="num">5</td><td class="num">7/20</td></tr>
+      <tr><td class="num">144/180</td><td class="num">36</td><td class="num">4/5</td></tr>
+    </tbody></table>
+    <h2 class="sec">When to leave a fraction alone</h2>
+    <div class="prose"><p>In a workshop or a kitchen, the denominator that matches the tool is the useful one. 24/64 stays as it is on a rule marked in sixty-fourths, even though 3/8 is the same value. Simplify when the fraction is an answer; keep the denominator when it is a measurement.</p></div>
+    <div class="related"><a class="chip" href="../learn/how-to-simplify-fractions.html">How to simplify a fraction</a><a class="chip" href="../learn/equivalent-fractions-explained.html">Equivalent fractions</a></div>
+  </div>
+  <aside class="side"><div class="toc"><div class="h">Other tools</div><a href="decimal-to-fraction.html">Decimal to fraction</a><a href="fraction-to-decimal.html">Fraction to decimal</a></div></aside>
+</div>
+</main>
+<footer class="ftr"><div class="wrap">
+  <div class="cols">
+    <div>
+      <div class="logo" style="color:#fff"><span class="mark" style="background:rgba(255,255,255,.12)"><span class="frac" style="font-size:13px"><span>a</span><span class="bar"></span><span>b</span></span></span>As A Fraction</div>
+      <p style="color:rgba(255,255,255,.6);font-size:13.5px;margin-top:14px;max-width:260px;line-height:1.6">Exact decimal-to-fraction conversion with the working shown.</p>
+    </div>
+    <div><h4>Tools</h4><a href="decimal-to-fraction.html">Decimal &rarr; fraction</a><a href="fraction-to-decimal.html">Fraction &rarr; decimal</a><a href="simplify-fraction.html">Simplify a fraction</a><a href="../tables/index.html">Tables</a></div>
+    <div><h4>Learn</h4><a href="../learn/category-basics.html">Basics</a><a href="../learn/category-repeating-decimals.html">Repeating decimals</a><a href="../learn/category-mixed-numbers.html">Mixed numbers</a><a href="../learn/category-teaching.html">Teaching</a></div>
+    <div><h4>Popular</h4><a href="../0.5-as-a-fraction.html">0.5 as a fraction</a><a href="../0.25-as-a-fraction.html">0.25 as a fraction</a><a href="../0.75-as-a-fraction.html">0.75 as a fraction</a><a href="../0.375-as-a-fraction.html">0.375 as a fraction</a><a href="../0.625-as-a-fraction.html">0.625 as a fraction</a></div>
+    <div><h4>Site</h4><a href="../about.html">About</a><a href="../contact.html">Contact</a><a href="../privacy.html">Privacy</a><a href="../terms.html">Terms</a><a href="../sitemap.html">Sitemap</a></div>
+  </div>
+  <div class="bottom"><span>&copy; 2026 As A Fraction &middot; Last updated 8 Dec 2026</span><span class="mono">Every figure on this site is computed at build time</span></div>
+</div></footer>
+<script src="../assets/app.js" defer></script>
+</body>
+</html>

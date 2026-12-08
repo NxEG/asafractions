@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Showing fractions in Excel and Google Sheets without them turning into dates | As A Fraction</title>
+<meta name="description" content="The fraction number format, the leading-zero trick that stops dates, and what the cell is really storing underneath.">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<link rel="canonical" href="https://nxeg.github.io/asafractions/learn/showing-fractions-in-excel-and-google-sheets.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="As A Fraction">
+<meta property="og:title" content="Showing fractions in Excel and Google Sheets without them turning into dates | As A Fraction">
+<meta property="og:description" content="The fraction number format, the leading-zero trick that stops dates, and what the cell is really storing underneath.">
+<meta property="og:url" content="https://nxeg.github.io/asafractions/learn/showing-fractions-in-excel-and-google-sheets.html">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Showing fractions in Excel and Google Sheets without them turning into dates","description":"The fraction number format, the leading-zero trick that stops dates, and what the cell is really storing underneath.","datePublished":"2026-12-08","dateModified":"2026-12-08","author":{"@type":"Organization","name":"As A Fraction"},"publisher":{"@type":"Organization","name":"As A Fraction"},"mainEntityOfPage":"https://nxeg.github.io/asafractions/learn/showing-fractions-in-excel-and-google-sheets.html"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Why does 1/2 turn into a date?","acceptedAnswer":{"@type":"Answer","text":"Because the spreadsheet interprets a pattern of digits separated by a slash as a date when the cell is not formatted as a fraction. Enter 0 1/2 instead."}},{"@type":"Question","name":"How do I force sixteenths?","acceptedAnswer":{"@type":"Answer","text":"Use the custom format # ?/16. The displayed value is rounded to the nearest sixteenth."}},{"@type":"Question","name":"Can I convert a decimal column to fractions in bulk?","acceptedAnswer":{"@type":"Answer","text":"Yes: select the column, apply the fraction format, and every value displays as a fraction. The underlying numbers are untouched."}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://nxeg.github.io/asafractions/"},{"@type":"ListItem","position":2,"name":"Learn","item":"https://nxeg.github.io/asafractions/learn/index.html"},{"@type":"ListItem","position":3,"name":"Fractions in Excel and Google Sheets","item":"https://nxeg.github.io/asafractions/learn/showing-fractions-in-excel-and-google-sheets.html"}]}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="hdr"><div class="wrap hdr-in">
+  <a class="logo" href="../index.html"><span class="mark"><span class="frac" style="font-size:13px"><span>a</span><span class="bar"></span><span>b</span></span></span>As A Fraction</a>
+  <nav class="nav"><a href="../tools/decimal-to-fraction.html">Converter</a><a href="../tables/index.html">Tables</a><a href="index.html" class="on">Learn</a><a href="index.html">Blog</a><a href="../about.html">About</a></nav>
+  <div class="hdr-cta"><a class="btn btn-ghost btn-sm" href="../tools/fraction-to-decimal.html">Fraction &rarr; Decimal</a><a class="btn btn-primary btn-sm" href="../tools/decimal-to-fraction.html">Convert a decimal</a></div>
+  <button class="burger" aria-label="Menu">&#9776;</button>
+</div><nav class="mobile-nav"><a href="../tools/decimal-to-fraction.html">Converter</a><a href="../tables/index.html">Tables</a><a href="index.html">Learn</a><a href="index.html">Blog</a><a href="../about.html">About</a></nav></header>
+<main id="main">
+<div class="phead"><div class="wrap">
+  <div class="crumbs"><a href="../index.html">Home</a><span>/</span><a href="index.html">Learn</a><span>/</span><a href="category-tools-and-reference.html">Tools and reference</a><span>/</span><b>Fractions in Excel and Google Sheets</b></div>
+  <div class="row" style="margin-top:16px;gap:10px"><span class="tag tag-teal">Tools and reference</span><span class="note">3 min read</span></div>
+  <h1 style="max-width:820px">Fractions in Excel and Google Sheets</h1>
+  <p class="lead">The fraction number format, the leading-zero trick that stops dates, and what the cell is really storing underneath.</p>
+  <div class="byline"><span class="av">AF</span>
+    <div><div class="who">Written and maintained by the site's maintainer</div>
+    <div class="when">Published 8 Dec 2026 &middot; the numbers were recomputed at build time</div></div>
+  </div>
+</div></div>
+<div class="wrap layout">
+  <article class="art">
+    <p style="font-size:18px;color:var(--ink);line-height:1.75">Spreadsheets store a fraction as a decimal and display it with a format. Understanding that split explains both the behaviour you want and the surprises you get.</p>
+    <h2 id="s1">Entering a fraction</h2><p>Type 0 1/2 or 0 5/8 in Excel to enter a fraction with no whole part. Without the leading zero, Excel reads 1/2 as the second of January, which is the single most common spreadsheet fraction problem.</p><p>Google Sheets behaves the same way, and it will also convert an entry into a date when the numerator looks like a day and the denominator like a month. The leading zero prevents it in both.</p><h2 id="s2">The fraction number format</h2><p>The format code <code># ?/?</code> shows a value as a fraction with up to one digit in the denominator. <code># ??/??</code> allows two digits, which covers denominators up to 99. <code># ?/16</code> forces sixteenths, which is what you want when the underlying data is a tape measurement.</p><p>The format does not change the stored value. A cell showing 3/8 still holds 0.375, and any arithmetic uses 0.375.</p><h2 id="s3">Why the displayed fraction is not exact</h2><p>The format finds the closest fraction with the allowed number of digits. A value of 0.3333333 shown with <code># ??/??</code> displays 1/3, which is a different number from the one in the cell. For calculations that need the exact fraction, keep the numerator and denominator in separate cells and divide at the point of use.</p><p>The same applies to tenths and hundredths in binary: 0.1 cannot be stored exactly, so a chain of additions can end at 0.30000000000000004. The fraction format hides it; the arithmetic does not.</p><h2 id="s4">Where the format is worth using</h2><p>Woodworking schedules, recipe scaling sheets and any table of measurements read far better as fractions than as decimals. Where the output is going to a machine or a further calculation, keep the decimal and format only the display copy.</p>
+    <h2 id="faq">Questions</h2>
+    <div class="faq"><details open><summary>Why does 1/2 turn into a date?</summary><div class="a">Because the spreadsheet interprets a pattern of digits separated by a slash as a date when the cell is not formatted as a fraction. Enter 0 1/2 instead.</div></details><details><summary>How do I force sixteenths?</summary><div class="a">Use the custom format <code># ?/16</code>. The displayed value is rounded to the nearest sixteenth.</div></details><details><summary>Can I convert a decimal column to fractions in bulk?</summary><div class="a">Yes: select the column, apply the fraction format, and every value displays as a fraction. The underlying numbers are untouched.</div></details></div>
+    <div class="authorbox"><span class="av">AF</span><div>
+      <b>As A Fraction</b>
+      <p>One person writes and maintains this site. Corrections go through the <a href="../contact.html" style="color:var(--teal)">contact page</a>, and a corrected page shows the date it changed.</p>
+    </div></div>
+    <h2>Related reading</h2><div class="related"><a class="chip" href="how-to-convert-a-decimal-to-a-fraction.html">How to convert a decimal to a fraction</a><a class="chip" href="converting-decimals-in-python-and-javascript.html">Decimals and fractions in code</a><a class="chip" href="how-to-use-the-decimal-to-fraction-calculator.html">Using the decimal to fraction calculator</a></div>
+  </article>
+  <aside class="side">
+    <div class="toc"><div class="h">On this page</div><a href="#s1">Entering a fraction</a><a href="#s2">The fraction number format</a><a href="#s3">Why the displayed fraction is not exact</a><a href="#s4">Where the format is worth using</a><a href="#faq">Questions</a></div>
+    <div class="mini"><div class="h">Category</div>
+      <a href="category-tools-and-reference.html" style="font-size:13.5px;color:var(--teal);display:block;padding:4px 0">Tools and reference</a>
+      <p class="note" style="margin-top:6px">Spreadsheets, code and calculators, and what they do with fractions.</p></div>
+    <div class="mini"><div class="h">Convert a value</div>
+      <a href="../tools/decimal-to-fraction.html" style="font-size:13.5px;color:var(--teal);display:block;padding:4px 0">Decimal to fraction</a>
+      <a href="../tools/fraction-to-decimal.html" style="font-size:13.5px;color:var(--teal);display:block;padding:4px 0">Fraction to decimal</a></div>
+  </aside>
+</div>
+</main>
+<footer class="ftr"><div class="wrap">
+  <div class="cols">
+    <div>
+      <div class="logo" style="color:#fff"><span class="mark" style="background:rgba(255,255,255,.12)"><span class="frac" style="font-size:13px"><span>a</span><span class="bar"></span><span>b</span></span></span>As A Fraction</div>
+      <p style="color:rgba(255,255,255,.6);font-size:13.5px;margin-top:14px;max-width:260px;line-height:1.6">Exact decimal-to-fraction conversion with the working shown.</p>
+    </div>
+    <div><h4>Tools</h4><a href="../tools/decimal-to-fraction.html">Decimal &rarr; fraction</a><a href="../tools/fraction-to-decimal.html">Fraction &rarr; decimal</a><a href="../tools/simplify-fraction.html">Simplify a fraction</a><a href="../tables/index.html">Tables</a></div>
+    <div><h4>Learn</h4><a href="category-basics.html">Basics</a><a href="category-repeating-decimals.html">Repeating decimals</a><a href="category-mixed-numbers.html">Mixed numbers</a><a href="category-teaching.html">Teaching</a></div>
+    <div><h4>Popular</h4><a href="../0.5-as-a-fraction.html">0.5 as a fraction</a><a href="../0.25-as-a-fraction.html">0.25 as a fraction</a><a href="../0.75-as-a-fraction.html">0.75 as a fraction</a><a href="../0.375-as-a-fraction.html">0.375 as a fraction</a><a href="../0.625-as-a-fraction.html">0.625 as a fraction</a></div>
+    <div><h4>Site</h4><a href="../about.html">About</a><a href="../contact.html">Contact</a><a href="../privacy.html">Privacy</a><a href="../terms.html">Terms</a><a href="../sitemap.html">Sitemap</a></div>
+  </div>
+  <div class="bottom"><span>&copy; 2026 As A Fraction &middot; Last updated 8 Dec 2026</span><span class="mono">Every figure on this site is computed at build time</span></div>
+</div></footer>
+<script src="../assets/app.js" defer></script>
+</body>
+</html>
