@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Why 0.1 plus 0.2 is not 0.3 in floating point | As A Fraction</title>
+<meta name="description" content="What binary floating point can and cannot represent, why 0.1 plus 0.2 shows a stray digit, and the three ways to avoid the error in real code.">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<link rel="canonical" href="https://nxeg.github.io/asafractions/learn/floating-point-rounding-errors.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="As A Fraction">
+<meta property="og:title" content="Why 0.1 plus 0.2 is not 0.3 in floating point | As A Fraction">
+<meta property="og:description" content="What binary floating point can and cannot represent, why 0.1 plus 0.2 shows a stray digit, and the three ways to avoid the error in real code.">
+<meta property="og:url" content="https://nxeg.github.io/asafractions/learn/floating-point-rounding-errors.html">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Why 0.1 plus 0.2 is not 0.3 in floating point","description":"What binary floating point can and cannot represent, why 0.1 plus 0.2 shows a stray digit, and the three ways to avoid the error in real code.","datePublished":"2026-12-08","dateModified":"2026-12-08","author":{"@type":"Organization","name":"As A Fraction"},"publisher":{"@type":"Organization","name":"As A Fraction"},"mainEntityOfPage":"https://nxeg.github.io/asafractions/learn/floating-point-rounding-errors.html"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is double precision better than single?","acceptedAnswer":{"@type":"Answer","text":"It has more bits, so the error is smaller, but the problem is structural rather than a matter of degree. Double precision still cannot represent 0.1 exactly."}},{"@type":"Question","name":"Why do some languages print 0.3 anyway?","acceptedAnswer":{"@type":"Answer","text":"Because they round the display to the shortest string that converts back to the same stored value. The stored value is still not exactly 0.3."}},{"@type":"Question","name":"Does this affect fractions stored as two integers?","acceptedAnswer":{"@type":"Answer","text":"No. Integer pairs are exact, which is why rational arithmetic is used wherever exactness matters."}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://nxeg.github.io/asafractions/"},{"@type":"ListItem","position":2,"name":"Learn","item":"https://nxeg.github.io/asafractions/learn/index.html"},{"@type":"ListItem","position":3,"name":"Floating point rounding errors","item":"https://nxeg.github.io/asafractions/learn/floating-point-rounding-errors.html"}]}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="hdr"><div class="wrap hdr-in">
+  <a class="logo" href="../index.html"><span class="mark"><span class="frac" style="font-size:13px"><span>a</span><span class="bar"></span><span>b</span></span></span>As A Fraction</a>
+  <nav class="nav"><a href="../tools/decimal-to-fraction.html">Converter</a><a href="../tables/index.html">Tables</a><a href="index.html" class="on">Learn</a><a href="index.html">Blog</a><a href="../about.html">About</a></nav>
+  <div class="hdr-cta"><a class="btn btn-ghost btn-sm" href="../tools/fraction-to-decimal.html">Fraction &rarr; Decimal</a><a class="btn btn-primary btn-sm" href="../tools/decimal-to-fraction.html">Convert a decimal</a></div>
+  <button class="burger" aria-label="Menu">&#9776;</button>
+</div><nav class="mobile-nav"><a href="../tools/decimal-to-fraction.html">Converter</a><a href="../tables/index.html">Tables</a><a href="index.html">Learn</a><a href="index.html">Blog</a><a href="../about.html">About</a></nav></header>
+<main id="main">
+<div class="phead"><div class="wrap">
+  <div class="crumbs"><a href="../index.html">Home</a><span>/</span><a href="index.html">Learn</a><span>/</span><a href="category-tools-and-reference.html">Tools and reference</a><span>/</span><b>Floating point rounding errors</b></div>
+  <div class="row" style="margin-top:16px;gap:10px"><span class="tag tag-teal">Tools and reference</span><span class="note">3 min read</span></div>
+  <h1 style="max-width:820px">Floating point rounding errors</h1>
+  <p class="lead">What binary floating point can and cannot represent, why 0.1 plus 0.2 shows a stray digit, and the three ways to avoid the error in real code.</p>
+  <div class="byline"><span class="av">AF</span>
+    <div><div class="who">Written and maintained by the site's maintainer</div>
+    <div class="when">Published 8 Dec 2026 &middot; the numbers were recomputed at build time</div></div>
+  </div>
+</div></div>
+<div class="wrap layout">
+  <article class="art">
+    <p style="font-size:18px;color:var(--ink);line-height:1.75">The computer is not broken and the arithmetic is not wrong. Binary floating point cannot represent one tenth exactly, in the same way decimal notation cannot represent one third exactly. The stray digit at the end is the visible edge of that limitation.</p>
+    <h2 id="s1">What binary can represent</h2><p>In decimal, a number is exact when it is a sum of powers of ten: 0.5 is five tenths and 0.25 is twenty-five hundredths. In binary, a number is exact when it is a sum of powers of two: 0.5, 0.25, 0.125 and 0.0625 are all exact, because they are halves, quarters, eighths and sixteenths.</p><p>One tenth is not a sum of powers of two. It is 1/10, and ten has a factor of five that binary cannot express, so 0.1 is stored as the nearest binary fraction, which is slightly more than one tenth. That tiny excess is why 0.1 plus 0.2 comes out a hair above 0.3.</p><h2 id="s2">Seeing the error</h2><p>Most languages print a limited number of digits and hide the problem. Ask for seventeen significant digits and it appears: 0.30000000000000004. The difference from 0.3 is about four parts in ten to the seventeenth, which is far below any physical measurement and still enough to fail an equality test.</p><p>That is the practical damage. Two calculations that should give the same value differ in the last bit, and a comparison with equals returns false. Loops that should end at zero step past it and run forever, and money totals drift by a cent after enough additions.</p><h2 id="s3">Three ways to avoid it</h2><p>Use integers for anything countable. Store money in cents, durations in milliseconds, and lengths in the smallest unit you need. Integer arithmetic is exact until it overflows, and overflow is a loud error rather than a quiet drift.</p><p>Use a decimal or rational type when the language has one. Python has Decimal and Fraction, Java has BigDecimal, and every SQL database has a decimal column. These are slower and exact, which is the right trade for money.</p><p>When floats are unavoidable, compare with a tolerance instead of equality. Asking whether the difference is smaller than a chosen epsilon is the standard fix, and the epsilon should match the precision the problem actually needs.</p><h2 id="s4">Where floats are fine</h2><p>Graphics, physics simulations and statistics all use floats happily, because the values are measurements rather than counts and the error is far below the noise. The rule is about the meaning of the number, not about the language.</p><p>The danger zone is anything where a human expects an exact answer: money, dates, counts, and the results printed on an invoice. Those are the places where a stray digit at the seventeenth place becomes a support ticket.</p><h2 id="s5">A one line test you can run</h2><p>In most languages, printing 0.1 plus 0.2 with seventeen digits shows the error immediately, and comparing 0.1 plus 0.2 with 0.3 using equals returns false. Running that once is more convincing than any explanation, because the computer reports its own limitation without anyone having to be trusted about it.</p>
+    <h2 id="faq">Questions</h2>
+    <div class="faq"><details open><summary>Is double precision better than single?</summary><div class="a">It has more bits, so the error is smaller, but the problem is structural rather than a matter of degree. Double precision still cannot represent 0.1 exactly.</div></details><details><summary>Why do some languages print 0.3 anyway?</summary><div class="a">Because they round the display to the shortest string that converts back to the same stored value. The stored value is still not exactly 0.3.</div></details><details><summary>Does this affect fractions stored as two integers?</summary><div class="a">No. Integer pairs are exact, which is why rational arithmetic is used wherever exactness matters.</div></details></div>
+    <div class="authorbox"><span class="av">AF</span><div>
+      <b>As A Fraction</b>
+      <p>One person writes and maintains this site. Corrections go through the <a href="../contact.html" style="color:var(--teal)">contact page</a>, and a corrected page shows the date it changed.</p>
+    </div></div>
+    <h2>Related reading</h2><div class="related"><a class="chip" href="fractions-in-sql-and-databases.html">Fractions in SQL and databases</a><a class="chip" href="converting-decimals-in-python-and-javascript.html">Decimals and fractions in code</a><a class="chip" href="why-one-third-has-no-exact-decimal.html">Why one third has no exact decimal</a></div>
+  </article>
+  <aside class="side">
+    <div class="toc"><div class="h">On this page</div><a href="#s1">What binary can represent</a><a href="#s2">Seeing the error</a><a href="#s3">Three ways to avoid it</a><a href="#s4">Where floats are fine</a><a href="#s5">A one line test you can run</a><a href="#faq">Questions</a></div>
+    <div class="mini"><div class="h">Category</div>
+      <a href="category-tools-and-reference.html" style="font-size:13.5px;color:var(--teal);display:block;padding:4px 0">Tools and reference</a>
+      <p class="note" style="margin-top:6px">Spreadsheets, code and calculators, and what they do with fractions.</p></div>
+    <div class="mini"><div class="h">Convert a value</div>
+      <a href="../tools/decimal-to-fraction.html" style="font-size:13.5px;color:var(--teal);display:block;padding:4px 0">Decimal to fraction</a>
+      <a href="../tools/fraction-to-decimal.html" style="font-size:13.5px;color:var(--teal);display:block;padding:4px 0">Fraction to decimal</a></div>
+  </aside>
+</div>
+</main>
+<footer class="ftr"><div class="wrap">
+  <div class="cols">
+    <div>
+      <div class="logo" style="color:#fff"><span class="mark" style="background:rgba(255,255,255,.12)"><span class="frac" style="font-size:13px"><span>a</span><span class="bar"></span><span>b</span></span></span>As A Fraction</div>
+      <p style="color:rgba(255,255,255,.6);font-size:13.5px;margin-top:14px;max-width:260px;line-height:1.6">Exact decimal-to-fraction conversion with the working shown.</p>
+    </div>
+    <div><h4>Tools</h4><a href="../tools/decimal-to-fraction.html">Decimal &rarr; fraction</a><a href="../tools/fraction-to-decimal.html">Fraction &rarr; decimal</a><a href="../tools/simplify-fraction.html">Simplify a fraction</a><a href="../tables/index.html">Tables</a></div>
+    <div><h4>Learn</h4><a href="category-basics.html">Basics</a><a href="category-repeating-decimals.html">Repeating decimals</a><a href="category-mixed-numbers.html">Mixed numbers</a><a href="category-teaching.html">Teaching</a></div>
+    <div><h4>Popular</h4><a href="../0.5-as-a-fraction.html">0.5 as a fraction</a><a href="../0.25-as-a-fraction.html">0.25 as a fraction</a><a href="../0.75-as-a-fraction.html">0.75 as a fraction</a><a href="../0.375-as-a-fraction.html">0.375 as a fraction</a><a href="../0.625-as-a-fraction.html">0.625 as a fraction</a></div>
+    <div><h4>Site</h4><a href="../about.html">About</a><a href="../contact.html">Contact</a><a href="../privacy.html">Privacy</a><a href="../terms.html">Terms</a><a href="../sitemap.html">Sitemap</a></div>
+  </div>
+  <div class="bottom"><span>&copy; 2026 As A Fraction &middot; Last updated 8 Dec 2026</span><span class="mono">Every figure on this site is computed at build time</span></div>
+</div></footer>
+<script src="../assets/app.js" defer></script>
+</body>
+</html>

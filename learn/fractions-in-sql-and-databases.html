@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Storing fractions in a database: decimals, integers and exact types | As A Fraction</title>
+<meta name="description" content="Why a float column loses exactness, when to store a numerator and denominator, and the decimal type that keeps money exact.">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<link rel="canonical" href="https://nxeg.github.io/asafractions/learn/fractions-in-sql-and-databases.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="As A Fraction">
+<meta property="og:title" content="Storing fractions in a database: decimals, integers and exact types | As A Fraction">
+<meta property="og:description" content="Why a float column loses exactness, when to store a numerator and denominator, and the decimal type that keeps money exact.">
+<meta property="og:url" content="https://nxeg.github.io/asafractions/learn/fractions-in-sql-and-databases.html">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Storing fractions in a database: decimals, integers and exact types","description":"Why a float column loses exactness, when to store a numerator and denominator, and the decimal type that keeps money exact.","datePublished":"2026-12-08","dateModified":"2026-12-08","author":{"@type":"Organization","name":"As A Fraction"},"publisher":{"@type":"Organization","name":"As A Fraction"},"mainEntityOfPage":"https://nxeg.github.io/asafractions/learn/fractions-in-sql-and-databases.html"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Can I store a fraction as text?","acceptedAnswer":{"@type":"Answer","text":"You can, and you lose every arithmetic operation. Text is fine for a label column that sits next to a numeric column, not for the value itself."}},{"@type":"Question","name":"What is the difference between decimal and numeric in SQL?","acceptedAnswer":{"@type":"Answer","text":"In most engines they are the same type with two names. PostgreSQL treats them as identical, and MySQL does too."}},{"@type":"Question","name":"Why is 0.1 plus 0.2 not 0.3 in a float column?","acceptedAnswer":{"@type":"Answer","text":"Because neither 0.1 nor 0.2 has an exact binary representation, so the sum carries a tiny error that shows up when displayed with enough digits. A decimal column does not have this problem."}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://nxeg.github.io/asafractions/"},{"@type":"ListItem","position":2,"name":"Learn","item":"https://nxeg.github.io/asafractions/learn/index.html"},{"@type":"ListItem","position":3,"name":"Fractions in SQL and databases","item":"https://nxeg.github.io/asafractions/learn/fractions-in-sql-and-databases.html"}]}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="hdr"><div class="wrap hdr-in">
+  <a class="logo" href="../index.html"><span class="mark"><span class="frac" style="font-size:13px"><span>a</span><span class="bar"></span><span>b</span></span></span>As A Fraction</a>
+  <nav class="nav"><a href="../tools/decimal-to-fraction.html">Converter</a><a href="../tables/index.html">Tables</a><a href="index.html" class="on">Learn</a><a href="index.html">Blog</a><a href="../about.html">About</a></nav>
+  <div class="hdr-cta"><a class="btn btn-ghost btn-sm" href="../tools/fraction-to-decimal.html">Fraction &rarr; Decimal</a><a class="btn btn-primary btn-sm" href="../tools/decimal-to-fraction.html">Convert a decimal</a></div>
+  <button class="burger" aria-label="Menu">&#9776;</button>
+</div><nav class="mobile-nav"><a href="../tools/decimal-to-fraction.html">Converter</a><a href="../tables/index.html">Tables</a><a href="index.html">Learn</a><a href="index.html">Blog</a><a href="../about.html">About</a></nav></header>
+<main id="main">
+<div class="phead"><div class="wrap">
+  <div class="crumbs"><a href="../index.html">Home</a><span>/</span><a href="index.html">Learn</a><span>/</span><a href="category-tools-and-reference.html">Tools and reference</a><span>/</span><b>Fractions in SQL and databases</b></div>
+  <div class="row" style="margin-top:16px;gap:10px"><span class="tag tag-teal">Tools and reference</span><span class="note">3 min read</span></div>
+  <h1 style="max-width:820px">Fractions in SQL and databases</h1>
+  <p class="lead">Why a float column loses exactness, when to store a numerator and denominator, and the decimal type that keeps money exact.</p>
+  <div class="byline"><span class="av">AF</span>
+    <div><div class="who">Written and maintained by the site's maintainer</div>
+    <div class="when">Published 8 Dec 2026 &middot; the numbers were recomputed at build time</div></div>
+  </div>
+</div></div>
+<div class="wrap layout">
+  <article class="art">
+    <p style="font-size:18px;color:var(--ink);line-height:1.75">A database has to store a fraction in a fixed number of bytes, which means the exact value has to be encoded deliberately. The choices are a float, a decimal type, or a pair of integers, and they are not interchangeable.</p>
+    <h2 id="s1">Why float columns lose fractions</h2><p>A floating point column stores an approximation. Values such as 0.1 cannot be represented exactly in binary, so a column of type float or real holds something very close to 0.1 and not 0.1 itself. Summing a thousand of those rows can produce 99.99999 where you expected 100.</p><p>This is not a bug in the database. It is the same limitation every programming language has, and it is why money is never stored in a float column by anyone who has been burned once.</p><h2 id="s2">Decimal, numeric and money types</h2><p>A decimal or numeric column stores an exact number of digits before and after the point. Decimal(10,4) holds four decimal places exactly, which is enough for most measurements. Arithmetic on decimal columns is exact within that precision, and the database rounds when the result exceeds it.</p><p>The catch is that the precision is fixed at design time. A column that holds four places cannot store a third exactly either; it stores 0.3333, which is a rounded value. Decimal is exact about the digits it has, not about the number you meant.</p><h2 id="s3">Storing the numerator and denominator</h2><p>When the value really is a fraction and has to stay exact, store two integer columns: numerator and denominator. 1/3 is stored as 1 and 3, and it stays exact through any number of operations, provided every operation is done on the pair.</p><p>The cost is that every query has to do the arithmetic itself, and comparison and sorting need a computed column. A common compromise is a generated column holding numerator divided by denominator for sorting, alongside the exact pair for display and arithmetic.</p><h2 id="s4">Practical rules</h2><p>Money goes in a decimal column with the currency's precision, never a float. Measurements go in decimal with the precision the instrument has. Ratios that must stay exact, such as scale factors or gear ratios, go in two integer columns. Display values, such as a percentage shown on a dashboard, can be computed at query time.</p><p>When migrating a float column to decimal, expect small differences to appear in old rows. They were always there; the float type was hiding them by rounding at display.</p><h2 id="s5">Sorting and comparing exact fractions</h2><p>Two fractions stored as numerator and denominator cannot be sorted directly, because a larger numerator does not mean a larger value: 1/2 is bigger than 2/5. Sorting needs a common denominator or a computed decimal column, and cross multiplication in the ORDER BY clause works in most engines without a schema change.</p><p>Grouping has the same problem. Two rows holding 1/2 and 2/4 are the same value and different rows, so a GROUP BY on the pair splits them. Normalising the fraction on write, by dividing out the GCD before inserting, keeps one value in one form and makes both sorting and grouping behave.</p>
+    <h2 id="faq">Questions</h2>
+    <div class="faq"><details open><summary>Can I store a fraction as text?</summary><div class="a">You can, and you lose every arithmetic operation. Text is fine for a label column that sits next to a numeric column, not for the value itself.</div></details><details><summary>What is the difference between decimal and numeric in SQL?</summary><div class="a">In most engines they are the same type with two names. PostgreSQL treats them as identical, and MySQL does too.</div></details><details><summary>Why is 0.1 plus 0.2 not 0.3 in a float column?</summary><div class="a">Because neither 0.1 nor 0.2 has an exact binary representation, so the sum carries a tiny error that shows up when displayed with enough digits. A decimal column does not have this problem.</div></details></div>
+    <div class="authorbox"><span class="av">AF</span><div>
+      <b>As A Fraction</b>
+      <p>One person writes and maintains this site. Corrections go through the <a href="../contact.html" style="color:var(--teal)">contact page</a>, and a corrected page shows the date it changed.</p>
+    </div></div>
+    <h2>Related reading</h2><div class="related"><a class="chip" href="floating-point-rounding-errors.html">Floating point rounding errors</a><a class="chip" href="showing-fractions-in-excel-and-google-sheets.html">Fractions in Excel and Google Sheets</a><a class="chip" href="converting-decimals-in-python-and-javascript.html">Decimals and fractions in code</a></div>
+  </article>
+  <aside class="side">
+    <div class="toc"><div class="h">On this page</div><a href="#s1">Why float columns lose fractions</a><a href="#s2">Decimal, numeric and money types</a><a href="#s3">Storing the numerator and denominator</a><a href="#s4">Practical rules</a><a href="#s5">Sorting and comparing exact fractions</a><a href="#faq">Questions</a></div>
+    <div class="mini"><div class="h">Category</div>
+      <a href="category-tools-and-reference.html" style="font-size:13.5px;color:var(--teal);display:block;padding:4px 0">Tools and reference</a>
+      <p class="note" style="margin-top:6px">Spreadsheets, code and calculators, and what they do with fractions.</p></div>
+    <div class="mini"><div class="h">Convert a value</div>
+      <a href="../tools/decimal-to-fraction.html" style="font-size:13.5px;color:var(--teal);display:block;padding:4px 0">Decimal to fraction</a>
+      <a href="../tools/fraction-to-decimal.html" style="font-size:13.5px;color:var(--teal);display:block;padding:4px 0">Fraction to decimal</a></div>
+  </aside>
+</div>
+</main>
+<footer class="ftr"><div class="wrap">
+  <div class="cols">
+    <div>
+      <div class="logo" style="color:#fff"><span class="mark" style="background:rgba(255,255,255,.12)"><span class="frac" style="font-size:13px"><span>a</span><span class="bar"></span><span>b</span></span></span>As A Fraction</div>
+      <p style="color:rgba(255,255,255,.6);font-size:13.5px;margin-top:14px;max-width:260px;line-height:1.6">Exact decimal-to-fraction conversion with the working shown.</p>
+    </div>
+    <div><h4>Tools</h4><a href="../tools/decimal-to-fraction.html">Decimal &rarr; fraction</a><a href="../tools/fraction-to-decimal.html">Fraction &rarr; decimal</a><a href="../tools/simplify-fraction.html">Simplify a fraction</a><a href="../tables/index.html">Tables</a></div>
+    <div><h4>Learn</h4><a href="category-basics.html">Basics</a><a href="category-repeating-decimals.html">Repeating decimals</a><a href="category-mixed-numbers.html">Mixed numbers</a><a href="category-teaching.html">Teaching</a></div>
+    <div><h4>Popular</h4><a href="../0.5-as-a-fraction.html">0.5 as a fraction</a><a href="../0.25-as-a-fraction.html">0.25 as a fraction</a><a href="../0.75-as-a-fraction.html">0.75 as a fraction</a><a href="../0.375-as-a-fraction.html">0.375 as a fraction</a><a href="../0.625-as-a-fraction.html">0.625 as a fraction</a></div>
+    <div><h4>Site</h4><a href="../about.html">About</a><a href="../contact.html">Contact</a><a href="../privacy.html">Privacy</a><a href="../terms.html">Terms</a><a href="../sitemap.html">Sitemap</a></div>
+  </div>
+  <div class="bottom"><span>&copy; 2026 As A Fraction &middot; Last updated 8 Dec 2026</span><span class="mono">Every figure on this site is computed at build time</span></div>
+</div></footer>
+<script src="../assets/app.js" defer></script>
+</body>
+</html>
