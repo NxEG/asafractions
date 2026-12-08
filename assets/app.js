@@ -56,10 +56,12 @@
   }
 
   function convertFraction(a, b, out) {
-    var an = parseInt(String(a.value).replace(/[^\d-]/g, ""), 10);
-    var bn = parseInt(String(b.value).replace(/[^\d-]/g, ""), 10);
-    if (!an || !bn) { out.innerHTML = '<div class="res-note">Type a numerator and a denominator.</div>'; return; }
-    if (bn === 0) { out.innerHTML = '<div class="res-note">A fraction cannot have 0 on the bottom.</div>'; return; }
+    var aRaw = String(a.value).trim(), bRaw = String(b.value).trim();
+    if (aRaw === "" || bRaw === "") { out.innerHTML = '<div class="res-note">Type a numerator and a denominator.</div>'; return; }
+    var an = parseInt(aRaw.replace(/[^\d-]/g, ""), 10);
+    var bn = parseInt(bRaw.replace(/[^\d-]/g, ""), 10);
+    if (isNaN(an) || isNaN(bn)) { out.innerHTML = '<div class="res-note">Use whole numbers for the numerator and the denominator.</div>'; return; }
+    if (bn === 0) { out.innerHTML = '<div class="res-note">A fraction cannot have 0 on the bottom: division by zero has no answer.</div>'; return; }
     // long division, 24 digits max
     var num = Math.abs(an), den = Math.abs(bn), sign = (an < 0) !== (bn < 0) ? "-" : "";
     var whole = Math.floor(num / den), rem = num % den;
@@ -88,9 +90,13 @@
   }
 
   function simplify(n, d, out) {
-    var a = parseInt(String(n.value).replace(/[^\d-]/g, ""), 10);
-    var b = parseInt(String(d.value).replace(/[^\d-]/g, ""), 10);
-    if (!a || !b) { out.innerHTML = '<div class="res-note">Type a numerator and a denominator.</div>'; return; }
+    var nRaw = String(n.value).trim(), dRaw = String(d.value).trim();
+    if (nRaw === "" || dRaw === "") { out.innerHTML = '<div class="res-note">Type a numerator and a denominator.</div>'; return; }
+    var a = parseInt(nRaw.replace(/[^\d-]/g, ""), 10);
+    var b = parseInt(dRaw.replace(/[^\d-]/g, ""), 10);
+    if (isNaN(a) || isNaN(b)) { out.innerHTML = '<div class="res-note">Use whole numbers for the numerator and the denominator.</div>'; return; }
+    if (b === 0) { out.innerHTML = '<div class="res-note">A fraction cannot have 0 on the bottom: division by zero has no answer.</div>'; return; }
+    if (a === 0) { out.innerHTML = '<div class="res-note"><b>0/' + b + '</b> is 0: no parts out of ' + b + ' is nothing.</div>'; return; }
     var g = (function (x, y) { x = Math.abs(x); y = Math.abs(y); while (y) { var t = x % y; x = y; y = t; } return x; })(a, b) || 1;
     out.innerHTML = '<div class="res-main">' + fracHTML(a / g, b / g) +
       '<div class="res-note"><b>' + a + "/" + b + "</b> in lowest terms is <b>" + (a / g) + "/" + (b / g) + "</b>. " +
