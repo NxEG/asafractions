@@ -41,8 +41,10 @@
     var g = gcd(r.num, r.den) || 1n;
     var pct = Number(r.num) / Number(r.den) * 100;
     var steps = [];
-    steps.push("Step 1  " + (r.neg ? "-" : "") + "0." + String(r.num < 0n ? -r.num : r.num) + " / " + r.den);
-    steps.push("Step 2  " + r.places + " decimal place" + (r.places === 1 ? "" : "s") + " -> multiply by 10^" + r.places + " = " + r.num + "/" + r.den);
+    steps.push("Step 1  " + input.value.trim() + " / 1");
+    steps.push(r.places === 0
+      ? "Step 2  no digits after the point, so the denominator stays 1 = " + r.num + "/" + r.den
+      : "Step 2  " + r.places + " decimal place" + (r.places === 1 ? "" : "s") + " -> multiply top and bottom by 10^" + r.places + " = " + r.num + "/" + r.den);
     steps.push("Step 3  divide top and bottom by " + g + " = " + r.snum + "/" + r.sden);
     out.innerHTML =
       '<div class="res-main">' + fracHTML(r.snum, r.sden) +
