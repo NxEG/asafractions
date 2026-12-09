@@ -1,0 +1,25 @@
+As A Fraction
+Copyright (c) 2026 Ahmed Ashour
+Licensed under the MIT License (see LICENSE).
+
+ORIGINAL WORK
+All HTML, CSS, JavaScript, page text, articles and generated data on this site
+are original. The calculators (decimal to fraction, fraction to decimal,
+simplify a fraction) are written from scratch in plain JavaScript using exact
+integer arithmetic. No code, math library or framework from any other project
+is copied or bundled into this site.
+
+THIRD-PARTY FONTS (loaded from Google Fonts, not bundled)
+The pages request these typefaces at view time from fonts.googleapis.com and
+fonts.gstatic.com. Each is licensed under the SIL Open Font License 1.1
+(https://openfontlicense.org).
+
+- Sora, by Jonny Pinhorn and the Sora Project Authors
+  https://github.com/sora-xor/sora-font
+- Inter, by Rasmus Andersson and the Inter Project Authors
+  https://github.com/rsms/inter
+- JetBrains Mono, by JetBrains s.r.o. and the JetBrains Mono Project Authors
+  https://github.com/JetBrains/JetBrains-Mono
+
+The font files are not part of this repository and are not covered by the MIT
+License above. They remain under their own licenses.
