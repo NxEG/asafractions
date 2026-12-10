@@ -266,3 +266,16 @@ h3.sec3{font-size:18px;margin:26px 0 8px}
   .hdr-in{gap:10px}
 }
 code{overflow-wrap:anywhere}
+
+/* ---- contact form ---- */
+.cform{margin-top:14px;display:flex;flex-direction:column;gap:14px}
+.cform .frow{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.cform .fl{display:flex;flex-direction:column;gap:6px;font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint)}
+.cform input[type=text],.cform input[type=email],.cform textarea{font-family:var(--sans);font-size:15px;letter-spacing:normal;text-transform:none;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:10px;padding:11px 13px;width:100%;box-sizing:border-box}
+.cform input[type=text]::placeholder,.cform input[type=email]::placeholder,.cform textarea::placeholder{color:var(--faint)}
+.cform textarea{resize:vertical;min-height:132px;line-height:1.55}
+.cform input[type=text]:focus,.cform input[type=email]:focus,.cform textarea:focus{outline:2px solid var(--teal);outline-offset:1px;border-color:var(--teal)}
+.cform .btn{align-self:flex-start;margin-top:2px}
+.cform .note{margin-top:-4px}
+.cform .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+@media (max-width:640px){.cform .frow{grid-template-columns:1fr}.cform .btn{width:100%}}
