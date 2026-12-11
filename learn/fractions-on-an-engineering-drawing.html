@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fractions on an engineering drawing: what the denominator is telling you | As A Fraction</title>
+<meta name="description" content="Why a callout in 64ths is not the same as a callout in decimals, how the denominator sets the precision, and how to convert a fractional dimension to millimetres without losing the intent.">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<link rel="canonical" href="https://nxeg.github.io/asafractions/learn/fractions-on-an-engineering-drawing.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="As A Fraction">
+<meta property="og:title" content="Fractions on an engineering drawing: what the denominator is telling you | As A Fraction">
+<meta property="og:description" content="Why a callout in 64ths is not the same as a callout in decimals, how the denominator sets the precision, and how to convert a fractional dimension to millimetres without losing the intent.">
+<meta property="og:url" content="https://nxeg.github.io/asafractions/learn/fractions-on-an-engineering-drawing.html">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Fractions on an engineering drawing: what the denominator is telling you","description":"Why a callout in 64ths is not the same as a callout in decimals, how the denominator sets the precision, and how to convert a fractional dimension to millimetres without losing the intent.","datePublished":"2026-12-11","dateModified":"2026-12-11","author":{"@type":"Organization","name":"As A Fraction"},"publisher":{"@type":"Organization","name":"As A Fraction"},"mainEntityOfPage":"https://nxeg.github.io/asafractions/learn/fractions-on-an-engineering-drawing.html"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is 6/16 the same as 3/8 on a drawing?","acceptedAnswer":{"@type":"Answer","text":"The value is the same. The instruction is not: 6/16 points at sixteenths and 3/8 points at eighths, so the reader picks a different scale. Write the one that matches the tool."}},{"@type":"Question","name":"How many millimetres is 3/8 of an inch?","acceptedAnswer":{"@type":"Answer","text":"9.525 mm exactly, because 25.4 x 3/8 = 9.525 and neither step rounds."}},{"@type":"Question","name":"Should I convert a fractional drawing to millimetres?","acceptedAnswer":{"@type":"Answer","text":"Only as a working aid. Keep the fraction as the instruction and convert for the tool, rounding at the end to the precision the drawing asked for."}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://nxeg.github.io/asafractions/"},{"@type":"ListItem","position":2,"name":"Learn","item":"https://nxeg.github.io/asafractions/learn/index.html"},{"@type":"ListItem","position":3,"name":"Fractions on a drawing, and what the denominator is telling you","item":"https://nxeg.github.io/asafractions/learn/fractions-on-an-engineering-drawing.html"}]}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="hdr"><div class="wrap hdr-in">
+  <a class="logo" href="../index.html"><span class="mark"><span class="frac" style="font-size:13px"><span>a</span><span class="bar"></span><span>b</span></span></span>As A Fraction</a>
+  <nav class="nav"><a href="../tools/decimal-to-fraction.html">Converter</a><a href="../tables/index.html">Tables</a><a href="index.html" class="on">Learn</a><a href="index.html">Blog</a><a href="../about.html">About</a></nav>
+  <div class="hdr-cta"><a class="btn btn-ghost btn-sm" href="../tools/fraction-to-decimal.html">Fraction &rarr; Decimal</a><a class="btn btn-primary btn-sm" href="../tools/decimal-to-fraction.html">Convert a decimal</a></div>
+  <button class="burger" aria-label="Menu">&#9776;</button>
+</div><nav class="mobile-nav"><a href="../tools/decimal-to-fraction.html">Converter</a><a href="../tables/index.html">Tables</a><a href="index.html">Learn</a><a href="index.html">Blog</a><a href="../about.html">About</a></nav></header>
+<main id="main">
+<div class="phead"><div class="wrap">
+  <div class="crumbs"><a href="../index.html">Home</a><span>/</span><a href="index.html">Learn</a><span>/</span><a href="category-measurement.html">Measurement</a><span>/</span><b>Fractions on a drawing, and what the denominator is telling you</b></div>
+  <div class="row" style="margin-top:16px;gap:10px"><span class="tag tag-teal">Measurement</span><span class="note">3 min read</span></div>
+  <h1 style="max-width:820px">Fractions on a drawing, and what the denominator is telling you</h1>
+  <p class="lead">Why a callout in 64ths is not the same as a callout in decimals, how the denominator sets the precision, and how to convert a fractional dimension to millimetres without losing the intent.</p>
+  <div class="byline"><span class="av">AF</span>
+    <div><div class="who">Written and maintained by the site's maintainer</div>
+    <div class="when">Published 11 Dec 2026 &middot; the numbers were recomputed at build time</div></div>
+  </div>
+</div></div>
+<div class="wrap layout">
+  <article class="art">
+    <p style="font-size:18px;color:var(--ink);line-height:1.75">A dimension written as 3/8 is exact as a number, but the denominator is doing a second job: it says how finely the part is meant to be measured. That is why 6/16 and 3/8 are the same value and still not interchangeable on a drawing.</p>
+    <h2 id="s1">The denominator is a measurement scale</h2><p>A fractional callout of 3/8 in tells the person making the part two things. The value is three eighths of an inch, and the working scale is eighths. Someone reading eighths will pick up a rule divided in eighths, set the part to the third mark, and stop there. The same value written as 6/16 points at sixteenths, which is a finer scale and invites a closer look at where the edge actually sits.</p><p>Nothing in the arithmetic changes. 6/16 reduces to 3/8, and the fraction page for 6/16 says exactly that. What changes is the instruction the person reads: which scale to use, and therefore how precisely the result will be judged.</p><p>This is why drawings written by hand in a shop tend to keep the denominator that matches the tool. Sixty-fourths on a tape with 64 divisions, sixteenths on a carpenter's rule, eighths on a job where a sixteenth would be wasted effort.</p><h2 id="s2">A fraction is exact, a decimal callout is a promise about places</h2><p>3/8 is 0.375 with no rounding anywhere: the division ends after three digits because 8 divides 1,000. A decimal callout of 0.375 carries the same value and the same precision. A callout of 0.38 does not: it is a different number, 0.005 larger, and on a drawing that usually means the tolerance is looser than the digits suggest.</p><p>The habit worth building is to read the number of decimal places as part of the instruction. Three places is a tighter instruction than two, and a fraction with a large denominator is tighter than one with a small denominator. Mixing the two systems on one drawing is where mistakes start, because the reader has to decide which convention applies to which dimension.</p><h2 id="s3">Converting to millimetres without losing the intent</h2><p>The inch is defined as exactly 25.4 mm, so a fractional dimension converts exactly. 3/8 in is 9.525 mm, and 1/16 in is 1.5875 mm. Neither number is rounded, and neither should be rounded in a calculation that feeds a machine.</p><p>The rounding belongs at the end, and only to the precision the drawing asked for. Writing 9.53 mm for a callout of 3/8 in is fine when the drawing works in sixty-fourths, because the difference is 0.005 mm and a 64th of an inch is 0.397 mm. Writing 9.5 mm is not fine: that is 0.025 mm off, which is a quarter of the smallest mark the drawing recognises.</p><p>The fraction to decimal page shows the division for any denominator, and the millimetre conversion for the value, so the exact figure can be read rather than reconstructed.</p><h2 id="s4">Adding dimensions: the error is the part that adds up</h2><p>When several dimensions are stacked, exact fractions stay exact. Eight spacers of 1/16 in add to 8/16, which is 1/2 in, which is 12.7 mm exactly. Do the same sum in rounded millimetres and the answer drifts: 1.5875 mm written as 1.6 mm eight times gives 12.8 mm, a tenth of a millimetre longer than the stack actually is.</p><p>On one part a tenth of a millimetre is nothing. On a stack of twenty, or on a fixture where each piece is measured and then added, it becomes the reason a hole does not line up. Keep the arithmetic in fractions or in exact decimals, and round once at the end.</p><h2 id="s5">What to write, if you are the one writing the drawing</h2><p>Pick one system for the drawing and stay in it. If the work is done with an imperial rule, write fractions and keep the denominator that matches the rule. If it is done on a machine that reads millimetres, write millimetres to the number of places the machine holds.</p><p>Write the fraction in the form that names the scale you mean, even when a smaller denominator would be equivalent. And if a dimension must be held tighter than the denominator suggests, say so in words next to it rather than relying on the reader to infer it from the number.</p>
+    <h2 id="faq">Questions</h2>
+    <div class="faq"><details open><summary>Is 6/16 the same as 3/8 on a drawing?</summary><div class="a">The value is the same. The instruction is not: 6/16 points at sixteenths and 3/8 points at eighths, so the reader picks a different scale. Write the one that matches the tool.</div></details><details><summary>How many millimetres is 3/8 of an inch?</summary><div class="a">9.525 mm exactly, because 25.4 x 3/8 = 9.525 and neither step rounds.</div></details><details><summary>Should I convert a fractional drawing to millimetres?</summary><div class="a">Only as a working aid. Keep the fraction as the instruction and convert for the tool, rounding at the end to the precision the drawing asked for.</div></details></div>
+    <div class="authorbox"><span class="av">AF</span><div>
+      <b>As A Fraction</b>
+      <p>One person writes and maintains this site. Corrections go through the <a href="../contact.html" style="color:var(--teal)">contact page</a>, and a corrected Fractions on a drawing, and what the denominator is telling you page is dated when it changed.</p>
+    </div></div>
+    <h2>Related reading</h2><div class="related"><a class="chip" href="fractions-of-an-inch-to-millimetres.html">Fractions of an inch to millimetres</a><a class="chip" href="reading-a-tape-measure-in-fractions.html">Reading a tape measure in fractions</a><a class="chip" href="what-is-a-terminating-decimal.html">What is a terminating decimal?</a></div>
+  </article>
+  <aside class="side">
+    <div class="toc"><div class="h">On this page</div><a href="#s1">The denominator is a measurement scale</a><a href="#s2">A fraction is exact, a decimal callout is a promise about places</a><a href="#s3">Converting to millimetres without losing the intent</a><a href="#s4">Adding dimensions: the error is the part that adds up</a><a href="#s5">What to write, if you are the one writing the drawing</a><a href="#faq">Questions</a></div>
+    <div class="mini"><div class="h">Category</div>
+      <a href="category-measurement.html" style="font-size:13.5px;color:var(--teal);display:block;padding:4px 0">Measurement</a>
+      <p class="note" style="margin-top:6px">Tapes, rules, recipes and the fractions that come with them.</p></div>
+    <div class="mini"><div class="h">Convert a value</div>
+      <a href="../tools/decimal-to-fraction.html" style="font-size:13.5px;color:var(--teal);display:block;padding:4px 0">Decimal to fraction</a>
+      <a href="../tools/fraction-to-decimal.html" style="font-size:13.5px;color:var(--teal);display:block;padding:4px 0">Fraction to decimal</a></div>
+  </aside>
+</div>
+</main>
+<footer class="ftr"><div class="wrap">
+  <div class="cols">
+    <div>
+      <div class="logo" style="color:#fff"><span class="mark" style="background:rgba(255,255,255,.12)"><span class="frac" style="font-size:13px"><span>a</span><span class="bar"></span><span>b</span></span></span>As A Fraction</div>
+      <p style="color:rgba(255,255,255,.6);font-size:13.5px;margin-top:14px;max-width:260px;line-height:1.6">Exact decimal-to-fraction conversion with the working shown.</p>
+    </div>
+    <div><h4>Tools</h4><a href="../tools/decimal-to-fraction.html">Decimal &rarr; fraction</a><a href="../tools/fraction-to-decimal.html">Fraction &rarr; decimal</a><a href="../tools/simplify-fraction.html">Simplify a fraction</a><a href="../tables/index.html">Tables</a></div>
+    <div><h4>Learn</h4><a href="category-basics.html">Basics</a><a href="category-repeating-decimals.html">Repeating decimals</a><a href="category-mixed-numbers.html">Mixed numbers</a><a href="category-teaching.html">Teaching</a></div>
+    <div><h4>Popular</h4><a href="../0.5-as-a-fraction.html">0.5 as a fraction</a><a href="../0.25-as-a-fraction.html">0.25 as a fraction</a><a href="../0.75-as-a-fraction.html">0.75 as a fraction</a><a href="../0.375-as-a-fraction.html">0.375 as a fraction</a><a href="../0.625-as-a-fraction.html">0.625 as a fraction</a></div>
+    <div><h4>Site</h4><a href="../about.html">About</a><a href="../contact.html">Contact</a><a href="../privacy.html">Privacy</a><a href="../terms.html">Terms</a><a href="../sitemap.html">Sitemap</a><a href="../LICENSE">License</a><a href="../NOTICE.txt">Notice</a></div>
+  </div>
+  <div class="bottom"><span>&copy; 2026 As A Fraction &middot; Last updated 11 Dec 2026</span><span class="mono">Every figure on this site is computed at build time</span></div>
+</div></footer>
+<script src="../assets/app.js" defer></script>
+</body>
+</html>
