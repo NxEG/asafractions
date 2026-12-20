@@ -49,7 +49,7 @@
     out.innerHTML =
       '<div class="res-main">' + fracHTML(r.snum, r.sden) +
       '<div class="res-note"><b>' + input.value.trim() + '</b> as a fraction is <b>' + r.snum + "/" + r.sden + "</b> in simplest form" +
-      (toMixed(r.snum, r.sden) !== r.snum + "/" + r.sden ? ", or " + toMixed(r.snum, r.sden) + " as a mixed number" : "") +
+      (r.sden !== 1n && toMixed(r.snum, r.sden) !== r.snum + "/" + r.sden ? ", or " + toMixed(r.snum, r.sden) + " as a mixed number" : "") +
       ". As a percentage: " + (Math.round(pct * 10000) / 10000) + "%." +
       (r.places === 0 ? " A whole number is a fraction with 1 on the bottom." : "") + "</div></div>" +
       '<div class="res-steps">' + steps.join("\n") + "</div>";
