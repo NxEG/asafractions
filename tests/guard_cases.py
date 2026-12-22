@@ -114,7 +114,20 @@ def main():
         print('%-4s %-48s exit=%d %s' % ('PASS' if ok else 'FAIL', name, code,
                                          '' if ok else out.strip().split('\n')[-1][:100]))
         bad += 0 if ok else 1
-    print('%d/%d cases behaved' % (len(cases) - bad, len(cases)))
+
+    # a page inside a folder called "tools" must still be walked: asafractions keeps
+    # three real calculator pages there, and a name-based skip hid them (22 Dec 2026)
+    tdir = os.path.join(tmpdir, 'tools')
+    os.makedirs(tdir, exist_ok=True)
+    open(os.path.join(tdir, 'page.html'), 'w', encoding='utf-8').write(mutated(article=dangling))
+    p = subprocess.run([sys.executable, a.checker, '--root', tmpdir], capture_output=True, text=True)
+    ok = p.returncode != 0 and 'tools' in (p.stdout + p.stderr)
+    print('%-4s %-48s exit=%d %s' % ('PASS' if ok else 'FAIL',
+                                     'page under a folder named tools is checked',
+                                     p.returncode, '' if ok else (p.stdout + p.stderr).strip()[-100:]))
+    bad += 0 if ok else 1
+    total = len(cases) + 1
+    print('%d/%d cases behaved' % (total - bad, total))
     return 1 if bad else 0
 
 

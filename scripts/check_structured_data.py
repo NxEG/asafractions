@@ -23,7 +23,12 @@ BLOCK = re.compile(r'(?is)<script[^>]*type=["\']application/ld\+json["\'][^>]*>(
 # mainEntityOfPage is a URL pointer, not an entity reference: Google accepts
 # {"@id": <page url>} there without a matching node, so it is not checked.
 REF_KEYS = ('publisher', 'isPartOf', 'author', 'provider', 'about')
-SKIP_DIRS = {'.git', 'node_modules', '_build', 'tools', 'scripts', 'tests', 'assets', 'static'}
+# Skip by PROPERTY, never by name: a directory holding real .html pages must be
+# checked whatever it is called. asafractions keeps three calculator pages under
+# /tools/, and a name-based skip reported "clean (534 pages)" while the site had 537.
+# Only version-control and dependency trees are skipped; a directory with no .html
+# anywhere beneath it contributes nothing anyway.
+SKIP_DIRS = {'.git', '.github', 'node_modules', '.venv', 'venv', '__pycache__', '.next', 'dist'}
 DIAC = re.compile(r'[\u064B-\u0652\u0670\u06D6-\u06ED]')
 
 
@@ -126,13 +131,35 @@ def check_page(path, site=None):
 
 
 def discover(root):
-    pages = []
+    """Every complete HTML document under root, plus the list of .html files skipped.
+
+    Skipping is by PROPERTY, never by folder name: asafractions keeps three real
+    calculator pages under /tools/, and a name-based skip reported "clean (534
+    pages)" while the site served 537. The only files left out are ones that are not
+    a complete document (no closing </html>: a head shell, a nav include, a Google
+    verification stub), and every skipped file is printed, never dropped silently.
+    """
+    pages, skipped = [], []
     for dirpath, dirnames, filenames in os.walk(root):
-        dirnames[:] = [d for d in dirnames if d not in SKIP_DIRS and not d.startswith('.')]
+        dirnames[:] = sorted(d for d in dirnames if d not in SKIP_DIRS and not d.startswith('.'))
         for f in sorted(filenames):
-            if f.endswith('.html'):
-                pages.append(os.path.join(dirpath, f))
-    return sorted(pages)
+            if not f.endswith('.html'):
+                continue
+            path = os.path.join(dirpath, f)
+            try:
+                src = open(path, encoding='utf-8', errors='replace').read()
+            except OSError:
+                skipped.append(path)
+                continue
+            # a partial that carries structured data (a head shell, a nav include)
+            # is not a page: checking it reports its questions as "missing" from a
+            # fragment. A fragment with no JSON-LD cannot produce a verdict, so it
+            # stays in the count instead of being hidden from it.
+            if '</html>' not in src.lower() and 'application/ld+json' in src:
+                skipped.append(path)
+                continue
+            pages.append(path)
+    return sorted(pages), sorted(skipped)
 
 
 def main(argv=None):
@@ -141,7 +168,11 @@ def main(argv=None):
     ap.add_argument('--site', default=None, help='host, only for messages')
     ap.add_argument('pages', nargs='*')
     a = ap.parse_args(argv)
-    pages = a.pages or discover(a.root)
+    pages, skipped = ([], []) if a.pages else discover(a.root)
+    pages = a.pages or pages
+    if skipped:
+        print('check_structured_data: %d .html file(s) skipped as not a complete page: %s'
+              % (len(skipped), ', '.join(os.path.relpath(x, a.root) for x in skipped)))
     problems = []
     for p in pages:
         problems += check_page(p, a.site)
