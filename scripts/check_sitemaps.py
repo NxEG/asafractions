@@ -11,7 +11,7 @@ Four questions, plus a warning:
   2. Does each entry's lastmod agree with its page's dateModified?
   3. Did dateModified move when the visible body moved, and only then?
   4. Did a dateModified move backwards (warning: a correction is sometimes right)?
-  5. Did a URL listed on origin/main disappear (warning: deleting is sometimes right)?
+  5. Did a URL listed in the sitemap before this run disappear (warning: deleting is sometimes right)?
 """
 import datetime
 import os
@@ -24,14 +24,35 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 NS = "{http://www.sitemaps.org/schemas/sitemap/0.9}"
 
 # every sitemap must parse, and these static pages must stay listed in sitemap.xml
-def _reference_blob(rel):
-    """The page as the branch has it, before this run's own commit.
+def _base_ref():
+    """The commit this run compares against: the branch as it was before the run.
 
-    On the nightly the commit comes after this check, so HEAD and origin/main agree.
-    On the push path pray_push.sh commits at its top and only then runs this check, so
-    HEAD already holds the new content and origin/main is the only version that shows
-    what actually changed. Comparing against HEAD there made both questions no-ops.
+    A push event carries the right answer in github.event.before - the SHA the branch
+    pointed at before the push, whether that push held one commit or ten. The workflow
+    passes it in as BASE_REF. Without it the fallback is origin/main, which is only
+    correct when this run's own commit has not happened yet, which is the nightly's
+    shape. On a push, origin/main already holds the pushed commit, so the comparison
+    asked the new content whether it matched the new content and answered yes every
+    time. That no-op is what this fixes (23 Dec 2026): it had let a body change with a
+    frozen dateModified pass as ok.
     """
+    ref = (os.environ.get("BASE_REF") or "").strip()
+    if ref and not re.fullmatch(r"0+", ref):
+        return ref
+    return None
+
+
+def _reference_blob(rel, base=None):
+    """The page as the branch had it before this run, or None if it did not have it.
+
+    With an explicit base the answer is final: if the file was not in that commit, this
+    run added it and there is nothing to compare against. Without one, fall back to
+    origin/main and then HEAD, which is right for a check that runs before its own commit.
+    """
+    if base:
+        r = subprocess.run(["git", "-C", ROOT, "show", "%s:%s" % (base, rel)],
+                           capture_output=True, text=True)
+        return r.stdout if r.returncode == 0 else None
     for ref in ("origin/main", "HEAD"):
         r = subprocess.run(["git", "-C", ROOT, "show", "%s:%s" % (ref, rel)],
                            capture_output=True, text=True)
@@ -75,6 +96,10 @@ REQUIRED = ["/"]
 FORBIDDEN = []
 
 def main():
+    base = _base_ref()
+    label = base if base else "origin/main"
+    print(f"comparing against {label}"
+          + (" (github.event.before)" if base else " (no push base: this run has not committed yet)"))
     bad = []
     warns = []
     seen = {}
@@ -123,7 +148,8 @@ def main():
             # Agreeing is not freshness.
             if not dm_now:
                 continue
-            prev_html = _reference_blob(os.path.join(SITE_ROOT, rel) if SITE_ROOT != "." else rel)
+            prev_html = _reference_blob(os.path.join(SITE_ROOT, rel) if SITE_ROOT != "." else rel,
+                                        base=base)
             if prev_html is None:
                 continue                      # added by this run: nothing to compare
             dm_prev = _date_modified(prev_html)
@@ -149,14 +175,15 @@ def main():
         # A URL that was listed before and is gone now is a warning, not a failure:
         # deleting a page is sometimes right. But Ahmed's rule is that an indexed URL is
         # never removed silently, so every disappearance has to pass a person's eye.
-        prev = _reference_blob(os.path.join(SITE_ROOT, name) if SITE_ROOT != "." else name)
+        prev = _reference_blob(os.path.join(SITE_ROOT, name) if SITE_ROOT != "." else name,
+                               base=base)
         if prev:
             try:
                 prev_locs = {e.text for e in ET.fromstring(prev).iter(NS + "loc")}
             except ET.ParseError:
                 prev_locs = set()
             for gone in sorted(prev_locs - set(locs)):
-                msg = f"{gone} was in {name} on origin/main and is not there now"
+                msg = f"{gone} was in {name} on {label} and is not there now"
                 warns.append(msg)
                 print(f"WARN: {msg}")
         if name == "sitemap.xml":

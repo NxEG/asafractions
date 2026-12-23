@@ -21,6 +21,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # the guard compares against github.event.before, which must exist locally
       - uses: actions/setup-python@v5
         with:
           python-version: '3.x'
@@ -34,3 +36,9 @@ jobs:
       # the Prayer repo on 23 Dec 2026.
       - name: check the sitemap against the pages
         run: python3 scripts/check_sitemaps.py
+        env:
+          # The commit the branch was on before this push, straight from GitHub: the
+          # right reference by definition, whether the push held one commit or ten.
+          # Empty on any other event, and then the guard falls back to origin/main, which
+          # is correct when this run's own commit has not happened yet.
+          BASE_REF: ${{ github.event.before }}
