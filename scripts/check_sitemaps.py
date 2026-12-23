@@ -178,6 +178,14 @@ def main():
             if body_moved and dm_now == dm_prev and dm_now != _today_riyadh():
                 bad.append(f"{name}: {loc} body changed but dateModified stayed {dm_now} "
                            f"(today is {_today_riyadh()})")
+            # A page that already carries today's date cannot move it again: the date is still
+            # true, so this is not a failure, but a second change in the same day would
+            # otherwise leave no trace at all. Loud, and it goes into the daily report.
+            elif body_moved and dm_now == dm_prev and dm_now == _today_riyadh():
+                msg = (f"body changed again on {loc} while dateModified is already {dm_now}: "
+                       f"the date cannot move, so this change shows here and nowhere else")
+                warns.append(msg)
+                print(f"WARN: {msg}")
             if not body_moved and dm_now != dm_prev:
                 bad.append(f"{name}: {loc} dateModified moved {dm_prev} -> {dm_now} but the body did not change")
         if entries:
