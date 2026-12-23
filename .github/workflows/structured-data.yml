@@ -28,3 +28,9 @@ jobs:
         run: python3 tests/guard_cases.py
       - name: check every page
         run: python3 scripts/check_structured_data.py --root "$SITE_ROOT"
+      # The sitemap and the pages must tell the same story: lastmod agrees with the
+      # page's dateModified, dateModified moved when the visible body moved and only
+      # then, a backwards move is loud, and a URL that disappeared is loud. Ported from
+      # the Prayer repo on 23 Dec 2026.
+      - name: check the sitemap against the pages
+        run: python3 scripts/check_sitemaps.py
