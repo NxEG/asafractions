@@ -68,10 +68,10 @@ def _date_modified(html):
 DOMAIN = "https://nxeg.github.io/asafractions"
 SITEMAPS = ("sitemap.xml",)
 SITE_ROOT = "."
-# The homepage is advertised as /index.html here, not /. Both resolve to the same page,
-# but a sitemap should list the canonical /; flagged on 23 Dec 2026 rather than silently
-# accepted. Until that is decided, this guard requires the URL that is actually listed.
-REQUIRED = ["/index.html"]
+# The homepage is advertised as the canonical /, matching the page's own canonical tag
+# and og:url. It used to be listed as /index.html (fixed 23 Dec 2026); /index.html still
+# answers 200 on GitHub Pages, so existing links and indexed URLs keep working.
+REQUIRED = ["/"]
 FORBIDDEN = []
 
 def main():
