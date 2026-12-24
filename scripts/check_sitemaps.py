@@ -95,6 +95,51 @@ SITE_ROOT = "."
 REQUIRED = ["/"]
 FORBIDDEN = []
 
+def _head(html):
+    return html.split("</head>")[0] if "</head>" in html else html[:4000]
+
+
+def _is_noindex(html):
+    return re.search(r"noindex", _head(html), re.I) is not None
+
+
+def _is_redirect(html):
+    return re.search(r"""http-equiv=["']refresh""", _head(html), re.I) is not None
+
+
+def _site_pages():
+    """Every real page on the site, whether or not a sitemap mentions it.
+
+    Not pages: noindex pages, redirect stubs, 404 pages, files starting with an underscore
+    (partials), Google verification files, and anything in a directory declared as not a page.
+    """
+    base = os.path.join(ROOT, SITE_ROOT) if SITE_ROOT != "." else ROOT
+    out = {}
+    for dirpath, dirnames, filenames in os.walk(base):
+        dirnames[:] = [d for d in dirnames if not d.startswith(".")]
+        for fn in filenames:
+            if not fn.endswith(".html"):
+                continue
+            rel = os.path.relpath(os.path.join(dirpath, fn), base).replace(os.sep, "/")
+            if fn.startswith("_") or fn.startswith("404") or re.match(r"google[0-9a-f]{6,}\.html$", fn):
+                continue
+            if any(rel.startswith(d) for d in NOT_ADVERTISED_DIRS):
+                continue
+            with open(os.path.join(dirpath, fn), encoding="utf-8", errors="ignore") as f:
+                html = f.read()
+            if _is_noindex(html) or _is_redirect(html):
+                continue
+            out[rel] = html
+    return out
+
+
+# Pages that exist and are deliberately not in any sitemap, with the reason. Everything
+# else that exists and is missing from every sitemap fails the run: a page nobody lists is
+# a page no question above can see.
+NOT_ADVERTISED = {
+}
+NOT_ADVERTISED_DIRS = ()
+
 def main():
     base = _base_ref()
     label = base if base else "origin/main"
@@ -213,6 +258,34 @@ def main():
             for f in FORBIDDEN:
                 if f in paths:
                     bad.append(f"sitemap.xml advertises the retired page {f}")
+    # The other face of coverage: a page that exists on the site and is in no sitemap is
+    # invisible to every question above, because this guard only ever looked at URLs that
+    # were already inside a sitemap. On 24 Dec 2026 a published page missing from all of
+    # them would have passed as ok.
+    listed = set()
+    for loc in seen:
+        if not loc.startswith(DOMAIN):
+            continue
+        rel = loc.replace(DOMAIN + "/", "") or "index.html"
+        if rel.endswith("/"):
+            rel += "index.html"
+        elif not rel.endswith(".html"):
+            rel += ".html"
+        listed.add(rel)
+    on_site = _site_pages()
+    for rel in sorted(set(on_site) - listed):
+        if rel in NOT_ADVERTISED:
+            continue
+        bad.append(f"{rel} exists on the site and is in no sitemap")
+    for rel in sorted(listed - set(on_site)):
+        path = os.path.join(ROOT, SITE_ROOT, rel) if SITE_ROOT != "." else os.path.join(ROOT, rel)
+        if not os.path.isfile(path):
+            continue
+        with open(path, encoding="utf-8", errors="ignore") as f:
+            html = f.read()
+        why = "noindex" if _is_noindex(html) else "a redirect"
+        bad.append(f"{rel} is in a sitemap but the page is {why}: a sitemap should list neither")
+
     if bad:
         for b in bad:
             print("FAIL:", b)
