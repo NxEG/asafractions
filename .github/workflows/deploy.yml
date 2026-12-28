@@ -1,0 +1,58 @@
+name: deploy
+
+# This is the only path that publishes the site, and it refuses to publish a page that
+# fails a guard. Before 28 Dec 2026 the checks lived in a separate workflow from the
+# deploy, so a red guard and a green deploy ran side by side and a broken page went live
+# for two minutes (commit 38daf85). The deploy now depends on the checks: a failing
+# guard means no artifact and no deployment, so the live site keeps what it had.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+env:
+  SITE_ROOT: '.'
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # the sitemap guard compares against the commit this push started from
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - name: guard self-test (9 cases, 8 must fail)
+        run: python3 tests/guard_cases.py
+      - name: check every page
+        run: python3 scripts/check_structured_data.py --root "$SITE_ROOT"
+      - name: check for sentences that say nothing
+        run: python3 scripts/check_content.py --root "$SITE_ROOT"
+      - name: check the sitemap against the pages
+        run: python3 scripts/check_sitemaps.py
+        env:
+          BASE_REF: ${{ github.event.before }}
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+
+  deploy:
+    needs: check
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
