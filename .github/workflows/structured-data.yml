@@ -3,10 +3,12 @@ name: structured data
 # A guard that has never been shown to fail is not a guard: the self-test runs
 # first, on fixtures broken on purpose, and must exit 1 on eight of the nine cases
 # (the ninth is the untouched fixture, which must exit 0).
+# Publishing is gated by deploy.yml, which runs these same checks before it uploads an
+# artifact: a failing guard there means no deployment at all. This workflow is now the
+# periodic check only - the sweep that runs whether or not anything was pushed - so it no
+# longer triggers on push or on pull requests. Two lights on the same push meant a red one
+# could be ignored, and that is how a broken page went live on 28 Dec 2026.
 on:
-  push:
-    branches: [main]
-  pull_request:
   schedule:
     - cron: '58 3 * * *'
   workflow_dispatch:
