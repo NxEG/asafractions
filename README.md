@@ -46,6 +46,17 @@ Remember that a branch rollback removes the guard: whatever is on `main` goes li
 four scripts above by hand before pushing until the workflow is fixed, then switch back with
 `{"build_type":"workflow"}`.
 
+**Also disable `deploy.yml` while the site is back on a branch.** It keeps triggering on every
+push, and once the branch build is what publishes, a green run there no longer means the site
+went live - it is a light wired to nothing, and someone will trust it. Either
+
+```
+gh workflow disable deploy.yml
+```
+
+or rename the file to `deploy.yml.off`. Re-enable it (or restore the name) when you switch the
+source back to GitHub Actions.
+
 ## Checks worth running before any push
 
 ```
