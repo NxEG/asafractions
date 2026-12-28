@@ -30,6 +30,12 @@ jobs:
         run: python3 tests/guard_cases.py
       - name: check every page
         run: python3 scripts/check_structured_data.py --root "$SITE_ROOT"
+      # A sentence that says nothing is how a generated page gives itself away: "0.5
+      # becomes 0.5 at two decimal places" is true and empty, and seven comparison pages
+      # shipped with exactly that before 28 Dec 2026. The guard also refuses an empty
+      # answer box, so a question with nothing to answer cannot be printed at all.
+      - name: check for sentences that say nothing
+        run: python3 scripts/check_content.py --root "$SITE_ROOT"
       # The sitemap and the pages must tell the same story: lastmod agrees with the
       # page's dateModified, dateModified moved when the visible body moved and only
       # then, a backwards move is loud, and a URL that disappeared is loud. Ported from
