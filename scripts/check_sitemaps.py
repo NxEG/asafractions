@@ -77,8 +77,19 @@ def _without_date_modified(html):
     declare, which is the part that would otherwise be invisible in both places.
     """
     html = re.sub(r'<script[^>]*application/ld\+json[^>]*>.*?</script>', " ", html, flags=re.S)
-    return re.sub(r'"dateModified"\s*:\s*"[0-9]{4}-[0-9]{2}-[0-9]{2}"',
+    html = re.sub(r'"dateModified"\s*:\s*"[0-9]{4}-[0-9]{2}-[0-9]{2}"',
                   '"dateModified":"<ignored>"', html)
+    # Three build stamps, ignored for the same reason: none of them is content a visitor
+    # reads differently from one build to the next, and all three move on their own.
+    #   "Recomputed <date>"      the page's own stamp, rewritten every build
+    #   "&copy; <year>"          the footer year, which rewrote all 539 pages on 1 Jan 2027
+    #   "Last full check <date>" about.html's rebuild stamp
+    # On 1 Jan 2027 the footer year alone changed every page's body, and this guard then
+    # demanded a date move on all 539 while the build had correctly frozen their lastmod.
+    html = re.sub(r"Recomputed \d{1,2} [A-Za-z]{3} \d{4}", "Recomputed <ignored>", html)
+    html = re.sub(r"&copy; \d{4} ", "&copy; <ignored> ", html)
+    return re.sub(r"(Last full check(?:<[^>]*>)+)\s*\d{1,2} [A-Za-z]{3} \d{4}",
+                  r"\1<ignored>", html)
 
 
 def _date_modified(html):
