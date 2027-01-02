@@ -88,8 +88,13 @@ def _without_date_modified(html):
     # demanded a date move on all 539 while the build had correctly frozen their lastmod.
     html = re.sub(r"Recomputed \d{1,2} [A-Za-z]{3} \d{4}", "Recomputed <ignored>", html)
     html = re.sub(r"&copy; \d{4} ", "&copy; <ignored> ", html)
-    return re.sub(r"(Last full check(?:<[^>]*>)+)\s*\d{1,2} [A-Za-z]{3} \d{4}",
+    html = re.sub(r"(Last full check(?:<[^>]*>)+)\s*\d{1,2} [A-Za-z]{3} \d{4}",
                   r"\1<ignored>", html)
+    # The social card sits in <head>; no visitor reads it in the page. Swapping it on
+    # 1 Jan 2027 changed every page's body by this much and nothing else.
+    html = re.sub(r'<meta (?:property="og:image"|name="twitter:image") content="[^"]*">',
+                  "<meta card>", html)
+    return re.sub(r'<meta property="og:image:alt" content="[^"]*">\n?', "", html)
 
 
 def _date_modified(html):
@@ -243,7 +248,18 @@ def main():
                 warns.append(msg)
                 print(f"WARN: {msg}")
             if not body_moved and dm_now != dm_prev:
-                bad.append(f"{name}: {loc} dateModified moved {dm_prev} -> {dm_now} but the body did not change")
+                # A date that moves forward with no body change is a freshness bump and
+                # fails. A date that moves BACKWARD with no body change is a correction:
+                # on 2 Jan 2027 the footer-year bug had stamped all 539 pages with 1 Jan
+                # and the true dates had to be put back, with no page edited to do it.
+                # Corrections are loud and green, exactly like a backwards move after an edit.
+                if dm_now < dm_prev:
+                    msg = (f"dateModified corrected backwards {dm_prev} -> {dm_now} on {loc} "
+                           f"with no body change")
+                    warns.append(msg)
+                    print(f"WARN: {msg}")
+                else:
+                    bad.append(f"{name}: {loc} dateModified moved {dm_prev} -> {dm_now} but the body did not change")
         if entries:
             print("%s: %d/%d page(s) under the question (%.0f%% coverage)"
                   % (name, under, entries, 100.0 * under / entries))
